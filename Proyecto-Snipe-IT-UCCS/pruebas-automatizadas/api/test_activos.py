@@ -162,6 +162,7 @@ def test_AT04_RechazarTokenInvalido(SesionAPI):
 
     assert Respuesta.status_code in (401, 403), Respuesta.text
 
+
 def ObtenerTodosActivos(SesionAPI):
     Activos = []
     Pagina = 1
@@ -220,8 +221,3 @@ def test_AT05_ReporteCumplimientoActivos(SesionAPI):
 
     assert len(Reporte) == len(Activos)
     assert len({Activo["id"] for Activo in Reporte}) == len(Reporte)
-
-        timeout=15
-    )
-
-    assert Respuesta.status_code in (401, 403), Respuesta.text
