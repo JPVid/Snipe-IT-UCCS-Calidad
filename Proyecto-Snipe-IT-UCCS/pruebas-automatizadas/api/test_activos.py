@@ -30,7 +30,7 @@ def test_AT01_CrearYConsultarActivo(SesionAPI):
 
     assert RespuestaConsulta.status_code == 200, RespuestaConsulta.text
 
-    ActivoConsultado = RespuestaConsulta.json()["payload"]
+    ActivoConsultado = RespuestaConsulta.json()
 
     assert ActivoConsultado["asset_tag"] == Etiqueta
     assert ActivoConsultado["model"]["id"] == 1
