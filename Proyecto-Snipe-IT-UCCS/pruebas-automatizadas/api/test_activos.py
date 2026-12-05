@@ -157,6 +157,67 @@ def test_AT04_RechazarTokenInvalido(SesionAPI):
     Respuesta = requests.get(
         Url,
         headers=Cabeceras,
+
+
+def ObtenerTodosActivos(SesionAPI):
+    Activos = []
+    Pagina = 1
+
+    while True:
+        Respuesta = SesionAPI.get(
+            f"{SesionAPI.BaseUrl}/api/v1/hardware",
+            params={
+                "limit": 500,
+                "page": Pagina
+            }
+        )
+
+        assert Respuesta.status_code == 200, Respuesta.text
+
+        Resultado = Respuesta.json()
+        Filas = Resultado.get("rows", [])
+
+        Activos.extend(Filas)
+
+        PaginasTotales = Resultado.get("total_pages", Pagina)
+
+        if not Filas or Pagina >= PaginasTotales:
+            break
+
+        Pagina += 1
+
+    return Activos
+
+
+def test_AT05_ReporteCumplimientoActivos(SesionAPI):
+    Activos = ObtenerTodosActivos(SesionAPI)
+
+    Reporte = [
+        VerificarActivo(Activo)
+        for Activo in Activos
+    ]
+
+    Hallazgos = [
+        Resultado
+        for Resultado in Reporte
+        if Resultado["campos_faltantes"] or Resultado["auditoria_vencida"]
+    ]
+
+    print(f"\nActivos revisados: {len(Activos)}")
+    print(f"Activos con observaciones: {len(Hallazgos)}")
+
+    for Hallazgo in Hallazgos:
+        print(f"\nActivo: {Hallazgo['asset_tag']} (ID: {Hallazgo['id']})")
+
+        if Hallazgo["campos_faltantes"]:
+            print(f"Campos faltantes: {', '.join(Hallazgo['campos_faltantes'])}")
+
+        if Hallazgo["auditoria_vencida"]:
+            print("Auditoria vencida")
+
+    assert len(Reporte) == len(Activos)
+    assert len({Activo["id"] for Activo in Reporte}) == len(Reporte)
+
         timeout=15
     )
 
