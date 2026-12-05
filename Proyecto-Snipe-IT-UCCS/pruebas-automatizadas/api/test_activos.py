@@ -154,10 +154,13 @@ def test_AT04_RechazarTokenInvalido(SesionAPI):
         "Accept": "application/json"
     }
 
-    Respuesta = requests.get(
+        Respuesta = requests.get(
         Url,
         headers=Cabeceras,
+        timeout=15
+    )
 
+    assert Respuesta.status_code in (401, 403), Respuesta.text
 
 def ObtenerTodosActivos(SesionAPI):
     Activos = []
