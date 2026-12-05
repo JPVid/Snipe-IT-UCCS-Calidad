@@ -1,4 +1,4 @@
-
+import os
 import uuid
 
 
@@ -64,3 +64,66 @@ def test_AT02_RechazarActivoIncompleto(SesionAPI):
     CantidadDespues = ObtenerTotalActivos(SesionAPI)
 
     assert CantidadDespues == CantidadAntes
+
+
+def test_AT03_AsignarYDevolverActivo(SesionAPI):
+    IdUsuario = int(os.getenv("SNIPEIT_TEST_USER_ID", "1"))
+    Etiqueta = f"AT03-{uuid.uuid4().hex[:8]}"
+
+    DatosActivo = {
+        "name": "Laptop para prueba de asignacion",
+        "asset_tag": Etiqueta,
+        "model_id": 1,
+        "status_id": 2
+    }
+
+    RespuestaCreacion = SesionAPI.post(
+        f"{SesionAPI.BaseUrl}/api/v1/hardware",
+        json=DatosActivo
+    )
+
+    assert RespuestaCreacion.status_code in (200, 201), RespuestaCreacion.text
+
+    IdActivo = RespuestaCreacion.json()["payload"]["id"]
+
+    RespuestaCheckout = SesionAPI.post(
+        f"{SesionAPI.BaseUrl}/api/v1/hardware/{IdActivo}/checkout",
+        json={
+            "checkout_to_type": "user",
+            "assigned_user": IdUsuario,
+            "status_id": 2,
+            "note": "Prueba automatizada AT-03"
+        }
+    )
+
+    assert RespuestaCheckout.status_code == 200, RespuestaCheckout.text
+
+    try:
+        RespuestaConsulta = SesionAPI.get(
+            f"{SesionAPI.BaseUrl}/api/v1/hardware/{IdActivo}"
+        )
+
+        assert RespuestaConsulta.status_code == 200, RespuestaConsulta.text
+
+        Asignado = RespuestaConsulta.json()["payload"]["assigned_to"]
+
+        assert Asignado is not None
+        assert int(Asignado["id"]) == IdUsuario
+
+    finally:
+        RespuestaCheckin = SesionAPI.post(
+            f"{SesionAPI.BaseUrl}/api/v1/hardware/{IdActivo}/checkin",
+            json={
+                "status_id": 2,
+                "note": "Devolucion de prueba automatizada AT-03"
+            }
+        )
+
+        assert RespuestaCheckin.status_code == 200, RespuestaCheckin.text
+
+    RespuestaFinal = SesionAPI.get(
+        f"{SesionAPI.BaseUrl}/api/v1/hardware/{IdActivo}"
+    )
+
+    assert RespuestaFinal.status_code == 200, RespuestaFinal.text
+    assert RespuestaFinal.json()["payload"].get("assigned_to") is None
