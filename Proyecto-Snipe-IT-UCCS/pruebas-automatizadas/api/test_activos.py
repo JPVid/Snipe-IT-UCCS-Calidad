@@ -2,6 +2,7 @@
 import os
 import uuid
 import requests
+from verificador import VerificarActivo
 
 
 def test_AT01_CrearYConsultarActivo(SesionAPI):
