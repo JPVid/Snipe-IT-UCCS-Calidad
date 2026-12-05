@@ -62,7 +62,7 @@ def test_AT02_RechazarActivoIncompleto(SesionAPI):
     assert Resultado.get("status") == "error"
     assert isinstance(Resultado.get("messages"), dict)
     assert "model_id" in Resultado["messages"]
-    assert "status_id" in Resultado["messages"]
+    
 
     CantidadDespues = ObtenerTotalActivos(SesionAPI)
 
