@@ -154,7 +154,7 @@ def test_AT04_RechazarTokenInvalido(SesionAPI):
         "Accept": "application/json"
     }
 
-        Respuesta = requests.get(
+    Respuesta = requests.get(
         Url,
         headers=Cabeceras,
         timeout=15
