@@ -1,6 +1,6 @@
 import os
 import uuid
-
+import requests
 
 def test_AT01_CrearYConsultarActivo(SesionAPI):
     Etiqueta = f"AT01-{uuid.uuid4().hex[:8]}"
@@ -123,6 +123,34 @@ def test_AT03_AsignarYDevolverActivo(SesionAPI):
 
     RespuestaFinal = SesionAPI.get(
         f"{SesionAPI.BaseUrl}/api/v1/hardware/{IdActivo}"
+
+def test_AT04_RechazarSolicitudesSinToken(SesionAPI):
+    Url = f"{SesionAPI.BaseUrl}/api/v1/hardware"
+    Cabeceras = {
+        "Accept": "application/json"
+    }
+
+    Respuesta = requests.get(
+        Url,
+        headers=Cabeceras,
+        timeout=15
+    )
+
+    assert Respuesta.status_code in (401, 403), Respuesta.text
+
+
+def test_AT04_RechazarTokenInvalido(SesionAPI):
+    Url = f"{SesionAPI.BaseUrl}/api/v1/hardware"
+    Cabeceras = {
+        "Authorization": "Bearer token_invalido",
+        "Accept": "application/json"
+    }
+
+    Respuesta = requests.get(
+        Url,
+        headers=Cabeceras,
+        timeout=15
+    )
     )
 
     assert RespuestaFinal.status_code == 200, RespuestaFinal.text
